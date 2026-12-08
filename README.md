@@ -1,70 +1,284 @@
-# Getting Started with Create React App
+# Ex06 BMI Calculator
+## Date: 08-12-2026 
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## AIM
+To develop a responsive and interactive Body Mass Index (BMI) Calculator using React that allows users to input their height and weight, and calculates their BMI to categorize their health status (e.g., Underweight, Normal, Overweight, Obese).
 
-## Available Scripts
+## DESIGN STEPS
 
-In the project directory, you can run:
+### STEP 1: Initialize React Project
 
-### `npm start`
+<li>Create a new React app using create-react-app.</li>
+<li>Install React Router using:</li>
+npm install react-router-dom
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### STEP 2: Set Up Routing
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Create routing structure with react-router-dom:
 
-### `npm test`
+<li>Home route (/) – Intro or Navigation</li>
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+<li>BMI Calculator route (/bmi)</li>
 
-### `npm run build`
+<li>Result route (/result)</li>
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### STEP 3: Design the BMI Form Page
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+<li>Create a form to accept Height (in cm or m) and Weight (in kg).</li>
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+<li>On form submit, navigate to the result page with entered values via URL query params or context/state.</li>
 
-### `npm run eject`
+## STEP 4: Handle Input Validation
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+<li>Check if height and weight are valid numbers.</li>
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+<li>Optionally, show error messages for invalid inputs.</li>
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### STEP 5: Perform BMI Calculation
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+<li>In the result component:
 
-## Learn More
+<li>Extract height and weight from the route (URL or passed state).</li>
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+<li>Apply the BMI formula:</li>
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+![image](https://github.com/user-attachments/assets/ec785506-c96b-489e-8783-fb1a5d36101a)
+​
+ 
+<li>Convert height from cm to m if needed.</li></li>
 
-### Code Splitting
+### STEP 6: Display Result
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+<li>Show calculated BMI.</li>
 
-### Analyzing the Bundle Size
+<li>Show category based on BMI range:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+<li>Underweight, Normal, Overweight, Obese, etc.</li></li>
 
-### Making a Progressive Web App
+### STEP 7: Navigation Options
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+<li>Provide a button to go back to the BMI form to calculate again.</li>
 
-### Advanced Configuration
+### STEP 8: Enhancements
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+<li>Add styling using CSS or Tailwind.</li>
 
-### Deployment
+## PROGRAM
+```
+import React from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+import Home from "./components/Home";
+import BMI from "./components/BMI";
+import Result from "./components/Result";
+import "./App.css";
 
-### `npm run build` fails to minify
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/bmi" element={<BMI />} />
+        <Route path="/result" element={<Result />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+export default App;
+```
+```
+import React from "react";
+import { useNavigate } from "react-router-dom";
+
+function Home() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="container">
+      <div className="card">
+        <h1>BMI Calculator</h1>
+
+        <p>
+          Welcome to the Body Mass Index Calculator.
+          Calculate your BMI using your height and weight.
+        </p>
+
+        <button onClick={() => navigate("/bmi")}>
+          Get Started
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default Home;
+```
+```
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+function BMI() {
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  const [unit, setUnit] = useState("cm");
+  const [error, setError] = useState("");
+
+  const navigate = useNavigate();
+
+  const calculateBMI = (e) => {
+    e.preventDefault();
+
+    const h = Number(height);
+    const w = Number(weight);
+
+    if (!height || !weight || !Number.isFinite(h) ||
+        !Number.isFinite(w) || h <= 0 || w <= 0) {
+      setError("Please enter valid height and weight.");
+      return;
+    }
+
+    const heightInMeters = unit === "cm" ? h / 100 : h;
+
+    if (heightInMeters < 0.5 || heightInMeters > 2.7 ||
+        w > 500) {
+      setError("Please enter realistic height and weight values.");
+      return;
+    }
+
+    navigate(
+      `/result?height=${heightInMeters}&weight=${w}`
+    );
+  };
+
+  return (
+    <div className="container">
+      <div className="card">
+        <h1>BMI Calculator</h1>
+
+        <form onSubmit={calculateBMI}>
+
+          <label>Height</label>
+          <input
+            type="number"
+            step="any"
+            placeholder="Enter height"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+          />
+
+          <select
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+          >
+            <option value="cm">Centimeters (cm)</option>
+            <option value="m">Meters (m)</option>
+          </select>
+
+          <label>Weight (kg)</label>
+          <input
+            type="number"
+            step="any"
+            placeholder="Enter weight"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+          />
+
+          {error && <p className="error">{error}</p>}
+
+          <button type="submit">
+            Calculate BMI
+          </button>
+
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default BMI;
+```
+```
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+function Result() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const params = new URLSearchParams(location.search);
+
+  const height = Number(params.get("height"));
+  const weight = Number(params.get("weight"));
+
+  if (
+    !Number.isFinite(height) ||
+    !Number.isFinite(weight) ||
+    height <= 0 ||
+    weight <= 0
+  ) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2>Invalid BMI data</h2>
+          <button onClick={() => navigate("/bmi")}>
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const bmi = weight / (height * height);
+
+  let category = "";
+
+  if (bmi < 18.5) {
+    category = "Underweight";
+  } else if (bmi < 25) {
+    category = "Normal Weight";
+  } else if (bmi < 30) {
+    category = "Overweight";
+  } else {
+    category = "Obese";
+  }
+
+  return (
+    <div className="container">
+      <div className="card">
+        <h1>Your BMI Result</h1>
+
+        <h2 className="bmi-value">
+          {bmi.toFixed(2)}
+        </h2>
+
+        <h3>Category: {category}</h3>
+
+        <p>Height: {height} meters</p>
+        <p>Weight: {weight} kg</p>
+
+        <button onClick={() => navigate("/bmi")}>
+          Calculate Again
+        </button>
+
+        <button
+          className="secondary"
+          onClick={() => navigate("/")}
+        >
+          Home
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default Result;
+```
+
+
+## OUTPUT
+<img width="1908" height="951" alt="image" src="https://github.com/user-attachments/assets/3363d0af-0da8-485e-9dc4-527c6ede7753" />
+
+
+## RESULT
+The BMI Calculator successfully takes user input for height and weight, performs the BMI calculation in real-time using React state and event handling, and displays the BMI value along with the corresponding health category.
